@@ -1,15 +1,14 @@
 package com.z0fsec;
 
+import com.formdev.flatlaf.FlatLaf;
+import com.formdev.flatlaf.util.SystemFileChooser;
 import io.xjar.XEntryFilter;
 import org.apache.commons.compress.archivers.jar.JarArchiveEntry;
 
 import javax.swing.*;
-import javax.swing.filechooser.FileNameExtensionFilter;
 import javax.swing.table.AbstractTableModel;
 import java.awt.*;
 import java.io.File;
-import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
@@ -37,7 +36,23 @@ public class XJarDecryptGUI extends JFrame {
         initUI();
     }
 
+    private void initTheme() {
+        try {
+            String theme = "com.formdev.flatlaf.FlatLightLaf";
+            FlatLaf laf = (FlatLaf) Class.forName(theme).getDeclaredConstructor().newInstance();
+            UIManager.setLookAndFeel(laf);
+        } catch (Exception e) {
+            try {
+                UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
+            } catch (Exception ex) {
+                ex.printStackTrace();
+            }
+        }
+    }
+
     private void initUI() {
+        initTheme();
+
         setTitle("XJar 解密工具 v1.0 by EATMANS https://github.com/eatmans/xjar-decrypt");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setSize(880, 720);
@@ -331,8 +346,9 @@ public class XJarDecryptGUI extends JFrame {
     // ---- File choosers ----
 
     private void browseSourceFile() {
-        JFileChooser chooser = new JFileChooser();
-        chooser.setFileFilter(new FileNameExtensionFilter("加密文件 (*.jar, *.war, *.xjar)", "jar", "war", "xjar"));
+        SystemFileChooser chooser = new SystemFileChooser();
+        SystemFileChooser.FileNameExtensionFilter filter = new SystemFileChooser.FileNameExtensionFilter("加密文件 (*.jar, *.war, *.xjar)", "jar", "war", "xjar");
+        chooser.setFileFilter(filter);
         chooser.setFileSelectionMode(JFileChooser.FILES_ONLY);
         if (!sourceField.getText().isEmpty()) {
             File existing = new File(sourceField.getText());
@@ -351,7 +367,7 @@ public class XJarDecryptGUI extends JFrame {
     }
 
     private void browseSourceDir() {
-        JFileChooser chooser = new JFileChooser();
+        SystemFileChooser chooser = new SystemFileChooser();
         chooser.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
         if (!sourceField.getText().isEmpty()) {
             File existing = new File(sourceField.getText());
@@ -401,7 +417,7 @@ public class XJarDecryptGUI extends JFrame {
     }
 
     private void browseOutputDir() {
-        JFileChooser chooser = new JFileChooser();
+        SystemFileChooser chooser = new SystemFileChooser();
         chooser.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
         int result = chooser.showOpenDialog(this);
         if (result == JFileChooser.APPROVE_OPTION) {
